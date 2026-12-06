@@ -1,0 +1,641 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Private user account profile containing PII, 8-digit user ID, referral attribution, and role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId8": { "type": "string", "minLength": 8, "maxLength": 8, "pattern": "^[0-9]{8}$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 30, "pattern": "^[a-zA-Z0-9_]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "country": { "type": "string", "maxLength": 64 },
+        "referralCode": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[A-Z0-9]+$" },
+        "referredByUid": { "type": "string", "maxLength": 128 },
+        "referredByCode": { "type": "string", "maxLength": 16 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "avatarUrl": { "type": "string", "maxLength": 200000 },
+        "profileVisible": { "type": "boolean" },
+        "deletionRequested": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "userId8", "fullName", "email", "referralCode", "role", "status", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "PII-isolated public profile for real-time display name synchronization, rankings, and referral lookup.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId8": { "type": "string", "minLength": 8, "maxLength": 8, "pattern": "^[0-9]{8}$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "username": { "type": "string", "maxLength": 30 },
+        "referralCode": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[A-Z0-9]+$" },
+        "avatarUrl": { "type": "string", "maxLength": 200000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "userId8", "fullName", "referralCode", "updatedAt"]
+    },
+    "UserPreference": {
+      "title": "UserPreference",
+      "description": "User theme, language, granular notification category preferences, and privacy preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "theme": { "type": "string", "enum": ["dark", "light", "system"] },
+        "language": { "type": "string", "enum": ["en", "ne", "es", "fr", "zh"] },
+        "notificationsEnabled": { "type": "boolean" },
+        "hideBalances": { "type": "boolean" },
+        "profileVisible": { "type": "boolean" },
+        "notificationCategories": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "theme", "language", "notificationsEnabled", "hideBalances", "updatedAt"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "User financial ledger balances separated into Deposit Wallet and Earn Wallet.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "depositBalance": { "type": "number" },
+        "earnBalance": { "type": "number" },
+        "activeInvestment": { "type": "number" },
+        "completedInvestment": { "type": "number" },
+        "totalDeposited": { "type": "number" },
+        "totalWithdrawn": { "type": "number" },
+        "totalInvested": { "type": "number" },
+        "totalInvestmentIncome": { "type": "number" },
+        "totalReferralEarnings": { "type": "number" },
+        "totalWeeklyRewards": { "type": "number" },
+        "lastOperationId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "depositBalance",
+        "earnBalance",
+        "activeInvestment",
+        "completedInvestment",
+        "totalDeposited",
+        "totalWithdrawn",
+        "totalInvested",
+        "totalInvestmentIncome",
+        "totalReferralEarnings",
+        "totalWeeklyRewards",
+        "updatedAt"
+      ]
+    },
+    "InvestmentPlan": {
+      "title": "InvestmentPlan",
+      "description": "Admin-configurable investment category parameters and risk disclosure terms.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "enum": ["SPOT", "FUTURES"] },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "minAmount": { "type": "number" },
+        "holdDays": { "type": "number" },
+        "advertisedDailyRate": { "type": "number" },
+        "principalLocked": { "type": "boolean" },
+        "feePercent": { "type": "number" },
+        "riskDisclosure": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "name", "minAmount", "holdDays", "advertisedDailyRate", "principalLocked", "feePercent", "riskDisclosure", "active", "updatedAt"]
+    },
+    "Investment": {
+      "title": "Investment",
+      "description": "User investment position funded from deposit wallet.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "investmentCode": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "planName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "planCode": { "type": "string", "enum": ["SPOT", "FUTURES"] },
+        "amount": { "type": "number" },
+        "advertisedDailyRate": { "type": "number" },
+        "holdDays": { "type": "number" },
+        "actualCreditedIncome": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "completed", "suspended"] },
+        "acceptedTerms": { "type": "boolean" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "maturityDate": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "investmentCode", "uid", "planId", "planName", "planCode", "amount", "advertisedDailyRate", "holdDays", "actualCreditedIncome", "status", "acceptedTerms", "startDate", "maturityDate", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Immutable financial ledger record for all balance movements and requests.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "txCode": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["Deposit", "Withdrawal", "Investment", "Investment Profit", "Referral Income", "Weekly Reward", "Wallet Transfer", "Admin Adjustment"] },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "status": { "type": "string", "enum": ["pending", "completed", "rejected"] },
+        "description": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "txCode", "uid", "type", "amount", "currency", "status", "description", "createdAt"]
+    },
+    "Deposit": {
+      "title": "Deposit",
+      "description": "User crypto deposit verification request awaiting blockchain & admin review.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "depositCode": { "type": "string", "maxLength": 32 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId8": { "type": "string", "maxLength": 8 },
+        "username": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "verifiedAmount": { "type": "number" },
+        "verifiedCryptoAmount": { "type": "number" },
+        "verifiedCryptoSymbol": { "type": "string", "maxLength": 12 },
+        "method": { "type": "string", "enum": ["USDT BEP20", "Bitcoin BTC", "Litecoin LTC"] },
+        "network": { "type": "string", "maxLength": 64 },
+        "depositAddress": { "type": "string", "minLength": 10, "maxLength": 160 },
+        "paymentTxId": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "screenshotData": { "type": "string", "maxLength": 700000 },
+        "screenshotRef": { "type": "string", "maxLength": 300 },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING REVIEW", "DETECTING", "CONFIRMING", "COMPLETED", "FAILED", "EXPIRED", "pending", "approved", "rejected"]
+        },
+        "blockchainVerified": { "type": "boolean" },
+        "txHashVerified": { "type": "boolean" },
+        "confirmations": { "type": "number" },
+        "requiredConfirmations": { "type": "number" },
+        "verificationResult": { "type": "object" },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "rejectedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "amount", "method", "depositAddress", "paymentTxId", "status", "createdAt", "updatedAt"]
+    },
+    "DepositScreenshot": {
+      "title": "DepositScreenshot",
+      "description": "Owner and administrator restricted deposit payment proof image.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mimeType": { "type": "string", "maxLength": 40 },
+        "dataUrl": { "type": "string", "minLength": 10, "maxLength": 700000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "mimeType", "dataUrl", "createdAt"]
+    },
+    "DepositTxHash": {
+      "title": "DepositTxHash",
+      "description": "Atomic duplicate transaction hash lock preventing reuse of TXIDs across deposit requests.",
+      "type": "object",
+      "properties": {
+        "txKey": { "type": "string", "minLength": 10, "maxLength": 128, "pattern": "^(BSC_0x[a-f0-9]{64}|BTC_[a-f0-9]{64}|LTC_[a-f0-9]{64})$" },
+        "depositId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "method": { "type": "string", "enum": ["USDT BEP20", "Bitcoin BTC", "Litecoin LTC"] },
+        "paymentTxId": { "type": "string", "minLength": 64, "maxLength": 66 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["txKey", "depositId", "uid", "method", "paymentTxId", "createdAt"]
+    },
+    "Withdrawal": {
+      "title": "Withdrawal",
+      "description": "User crypto withdrawal request reserved from earn balance with fee accounting, idempotency, and payout verification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "withdrawalCode": { "type": "string", "maxLength": 32 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId8": { "type": "string", "maxLength": 8 },
+        "username": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["USDT BEP20", "Bitcoin BTC", "Litecoin LTC"] },
+        "network": { "type": "string", "maxLength": 64 },
+        "walletAddress": { "type": "string", "minLength": 10, "maxLength": 160 },
+        "networkFee": { "type": "number" },
+        "serviceFee": { "type": "number" },
+        "totalDeduction": { "type": "number" },
+        "expectedReceivedAmount": { "type": "number" },
+        "idempotencyKey": { "type": "string", "maxLength": 128 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING REVIEW",
+            "APPROVED",
+            "PROCESSING",
+            "BROADCASTED",
+            "COMPLETED",
+            "FAILED",
+            "REJECTED",
+            "pending",
+            "completed",
+            "rejected"
+          ]
+        },
+        "payoutTxRef": { "type": "string", "maxLength": 160 },
+        "payoutProvider": { "type": "string", "maxLength": 80 },
+        "blockchainVerified": { "type": "boolean" },
+        "confirmations": { "type": "number" },
+        "requiredConfirmations": { "type": "number" },
+        "refunded": { "type": "boolean" },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "broadcastedAt": { "type": "string", "format": "date-time" },
+        "rejectedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "amount", "method", "walletAddress", "status", "createdAt", "updatedAt"]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "Verified referral attribution linking referrer and referred user IDs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referrerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referredUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referralCode": { "type": "string", "minLength": 6, "maxLength": 16 },
+        "status": { "type": "string", "enum": ["registered", "active"] },
+        "totalRewardEarned": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "referrerUid", "referredUid", "referralCode", "status", "totalRewardEarned", "createdAt", "updatedAt"]
+    },
+    "Ranking": {
+      "title": "Ranking",
+      "description": "Weekly leaderboard snapshot entry calculated from eligible deposits and earn activity.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekId": { "type": "string", "minLength": 6, "maxLength": 20 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eligibleAmount": { "type": "number" },
+        "rank": { "type": "number" },
+        "rewardAmount": { "type": "number" },
+        "rewardPaid": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "weekId", "uid", "eligibleAmount", "rank", "rewardAmount", "rewardPaid", "updatedAt"]
+    },
+    "WeeklyReward": {
+      "title": "WeeklyReward",
+      "description": "Paid weekly leaderboard reward record preventing duplicate distribution.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekId": { "type": "string", "minLength": 6, "maxLength": 20 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rank": { "type": "number" },
+        "amount": { "type": "number" },
+        "distributedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "weekId", "uid", "rank", "amount", "distributedBy", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app user notification or admin announcement.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["deposit", "withdrawal", "investment", "referral", "rank", "announcement", "security", "support"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "category", "title", "message", "read", "createdAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable admin audit log entry tracking sensitive administrative mutations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actionType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "previousValue": { "type": "string", "maxLength": 500 },
+        "newValue": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "adminUid", "actionType", "targetUid", "previousValue", "newValue", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Platform configuration for crypto deposit addresses, referral rates, withdrawal limits, and rank rewards.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "usdtBep20Address": { "type": "string", "minLength": 10, "maxLength": 160 },
+        "btcAddress": { "type": "string", "minLength": 10, "maxLength": 160 },
+        "ltcAddress": { "type": "string", "minLength": 10, "maxLength": 160 },
+        "minDeposit": { "type": "number" },
+        "minWithdrawal": { "type": "number" },
+        "referralBonusPercent": { "type": "number" },
+        "rank1Reward": { "type": "number" },
+        "rank2Reward": { "type": "number" },
+        "rank3Reward": { "type": "number" },
+        "rank4To10Reward": { "type": "number" },
+        "depositSettings": { "type": "object" },
+        "withdrawalSettings": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "usdtBep20Address",
+        "btcAddress",
+        "ltcAddress",
+        "minDeposit",
+        "minWithdrawal",
+        "referralBonusPercent",
+        "rank1Reward",
+        "rank2Reward",
+        "rank3Reward",
+        "rank4To10Reward",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Explicit admin allowlist documents keyed by UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "UserIdReservation": {
+      "title": "UserIdReservation",
+      "description": "Unique 8-digit user ID reservation keyed by userId8.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId8": { "type": "string", "minLength": 8, "maxLength": 8, "pattern": "^[0-9]{8}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "userId8", "createdAt"]
+    },
+    "ReferralCodeReservation": {
+      "title": "ReferralCodeReservation",
+      "description": "Unique referral code reservation keyed by referralCode.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referralCode": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[A-Z0-9]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "referralCode", "createdAt"]
+    },
+    "UserSavedWallet": {
+      "title": "UserSavedWallet",
+      "description": "User-owned cryptocurrency payout wallet addresses for USDT BEP20, BTC, and LTC.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "currency": { "type": "string", "enum": ["USDT BEP20", "Bitcoin BTC", "Litecoin LTC"] },
+        "network": { "type": "string", "enum": ["BEP20", "BTC", "LTC"] },
+        "label": { "type": "string", "maxLength": 60 },
+        "walletAddress": { "type": "string", "minLength": 10, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "currency", "network", "walletAddress", "createdAt", "updatedAt"]
+    },
+    "UserSecurity": {
+      "title": "UserSecurity",
+      "description": "Owner-only security state including 2FA enablement, last login metadata, and session revocation version.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "twoFactorEnabled": { "type": "boolean" },
+        "twoFactorMethod": { "type": "string", "enum": ["totp", "email"] },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "lastLoginDevice": { "type": "string", "maxLength": 160 },
+        "sessionVersion": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "twoFactorEnabled", "twoFactorMethod", "lastLoginAt", "lastLoginDevice", "sessionVersion", "updatedAt"]
+    },
+    "UserSecuritySecret": {
+      "title": "UserSecuritySecret",
+      "description": "Strictly owner-only TOTP authenticator enrollment key inaccessible to administrators.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "totpSecret": { "type": "string", "minLength": 16, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "totpSecret", "createdAt", "updatedAt"]
+    },
+    "UserSession": {
+      "title": "UserSession",
+      "description": "Authenticated browser/device login history and active session status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deviceName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "browser": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "os": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "deviceName", "browser", "os", "status", "lastActiveAt", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer support ticket connecting users and administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ticketCode": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "userEmail": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["General", "Deposit", "Withdrawal", "Investment", "Security", "Account"] },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["Open", "In Progress", "Replied", "Resolved", "Closed"] },
+        "unreadForUser": { "type": "number" },
+        "unreadForAdmin": { "type": "number" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ticketCode", "uid", "userName", "userEmail", "category", "subject", "description", "status", "unreadForUser", "unreadForAdmin", "lastMessageAt", "createdAt", "updatedAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Real-time message thread entry within a customer support ticket.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ticketId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ticketUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderRole": { "type": "string", "enum": ["user", "admin"] },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "readStatus": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ticketId", "ticketUid", "senderId", "senderRole", "senderName", "message", "readStatus", "createdAt"]
+    },
+    "AccountDeletionRequest": {
+      "title": "AccountDeletionRequest",
+      "description": "Re-authenticated account deletion request submitted by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId8": { "type": "string", "minLength": 8, "maxLength": 8 },
+        "email": { "type": "string", "maxLength": 160 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "userId8", "email", "reason", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user records isolated by owner UID and admin."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Non-PII public display profiles for real-time name sync."
+    },
+    "/userIds/{userId8}": {
+      "schema": { "$ref": "#/entities/UserIdReservation" },
+      "description": "Atomic 8-digit user ID uniqueness reservation."
+    },
+    "/referralCodes/{code}": {
+      "schema": { "$ref": "#/entities/ReferralCodeReservation" },
+      "description": "Atomic referral code uniqueness and lookup index."
+    },
+    "/userPreferences/{userId}": {
+      "schema": { "$ref": "#/entities/UserPreference" },
+      "description": "Persistent user preferences including dark/light/system theme, language, privacy, and notification categories."
+    },
+    "/userWallets/{walletId}": {
+      "schema": { "$ref": "#/entities/UserSavedWallet" },
+      "description": "Owner-isolated saved cryptocurrency withdrawal addresses."
+    },
+    "/userSecurity/{userId}": {
+      "schema": { "$ref": "#/entities/UserSecurity" },
+      "description": "Owner-only security status, 2FA flag, and session version."
+    },
+    "/userSecuritySecrets/{userId}": {
+      "schema": { "$ref": "#/entities/UserSecuritySecret" },
+      "description": "Strictly owner-only TOTP authenticator enrollment key."
+    },
+    "/userSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/UserSession" },
+      "description": "Owner-only login history and active device sessions."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support tickets accessible to ticket owner and admins."
+    },
+    "/supportMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Real-time support conversation messages accessible to ticket owner and admins."
+    },
+    "/accountDeletionRequests/{userId}": {
+      "schema": { "$ref": "#/entities/AccountDeletionRequest" },
+      "description": "Verified account deletion requests."
+    },
+    "/wallets/{userId}": {
+      "schema": { "$ref": "#/entities/Wallet" },
+      "description": "Atomic deposit and earn wallet balances per user."
+    },
+    "/investmentPlans/{planId}": {
+      "schema": { "$ref": "#/entities/InvestmentPlan" },
+      "description": "Configurable SPOT and FUTURES investment plan definitions."
+    },
+    "/investments/{investmentId}": {
+      "schema": { "$ref": "#/entities/Investment" },
+      "description": "User investment positions."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Immutable financial transaction audit ledger."
+    },
+    "/deposits/{depositId}": {
+      "schema": { "$ref": "#/entities/Deposit" },
+      "description": "Crypto deposit verification requests."
+    },
+    "/depositScreenshots/{depositId}": {
+      "schema": { "$ref": "#/entities/DepositScreenshot" },
+      "description": "Owner and administrator restricted payment proof screenshots."
+    },
+    "/depositTxHashes/{txHashKey}": {
+      "schema": { "$ref": "#/entities/DepositTxHash" },
+      "description": "Atomic duplicate TXID prevention lock."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/Withdrawal" },
+      "description": "Crypto withdrawal requests."
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/Referral" },
+      "description": "Referral attribution records keyed by referred user UID."
+    },
+    "/rankings/{rankingId}": {
+      "schema": { "$ref": "#/entities/Ranking" },
+      "description": "Weekly leaderboard snapshots."
+    },
+    "/weeklyRewards/{rewardId}": {
+      "schema": { "$ref": "#/entities/WeeklyReward" },
+      "description": "Paid weekly leaderboard rewards."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app notifications for users and admin announcements."
+    },
+    "/adminLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Immutable administrative audit logs."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "System-wide configuration parameters."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Authorized admin UID documents."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "NVIDIA",
+  "description": "NVIDIA Cryptocurrency Investment & Portfolio Management Platform",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
